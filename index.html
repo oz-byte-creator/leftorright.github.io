@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Heavenly Branching Lines</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #a8edea, #fed6e3);
+    }
+
+    canvas {
+      display: block;
+      filter: drop-shadow(0 0 10px white);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const LINE_LENGTH = 50;
+    const MAX_DEPTH = 6;
+    const DELAY = 500;
+
+    const origin = { x: width / 2, y: height / 2 };
+    let branches = [];
+
+    function drawDot(x, y, size = 4) {
+      ctx.fillStyle = 'white';
+      ctx.shadowColor = 'white';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    function drawLine(from, to) {
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'white';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function getNextPoint(x, y, direction) {
+      const delta = LINE_LENGTH;
+      switch (direction) {
+        case 'up': return { x: x, y: y - delta };
+        case 'down': return { x: x, y: y + delta };
+        case 'left': return { x: x - delta, y: y };
+        case 'right': return { x: x + delta, y: y };
+      }
+    }
+
+    const directions = ['up', 'down', 'left', 'right'];
+
+    function reset() {
+      ctx.clearRect(0, 0, width, height);
+      branches = [{ point: origin, depth: 0 }];
+      drawDot(origin.x, origin.y);
+    }
+
+    function grow() {
+      if (branches.length === 0) {
+        reset();
+        return;
+      }
+
+      const newBranches = [];
+
+      for (let branch of branches) {
+        if (branch.depth >= MAX_DEPTH) continue;
+
+        const numLines = Math.floor(Math.random() * 2) + 2;
+        const shuffledDirections = directions.sort(() => 0.5 - Math.random());
+
+        for (let i = 0; i < numLines; i++) {
+          const direction = shuffledDirections[i];
+          const end = getNextPoint(branch.point.x, branch.point.y, direction);
+          drawLine(branch.point, end);
+          drawDot(end.x, end.y, 3);
+          newBranches.push({ point: end, depth: branch.depth + 1 });
+        }
+      }
+
+      branches = newBranches;
+
+      if (branches.length === 0) {
+        setTimeout(reset, DELAY);
+      }
+    }
+
+    reset();
+    setInterval(grow, DELAY);
+  </script>
+</body>
+</html>
